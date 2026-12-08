@@ -128,7 +128,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
   <div class="wrap">
     <div class="lab"><span>Index <b>01 / 04</b></span><span>Selected work <b id="count"></b> &middot; 2022 to 2026</span></div>
     <ol class="list" id="list"></ol>
-    <p class="wnote">N°04 to N°09 are written up from my resume, with stand-in thumbnails until real project images are added. More projects are on <a href="https://www.behance.net/dharmessinghk">Behance</a>.</p>
+    <p class="wnote">N°05 to N°10 are written up from my resume, with stand-in thumbnails until real project images are added. More projects are on <a href="https://www.behance.net/dharmessinghk">Behance</a>.</p>
   </div>
 </section>
 
@@ -379,7 +379,15 @@ const CASES={
   colours:[["Lexorm Navy","#212657"],["Growth Green","#41A96A"],["Charcoal","#3D3832"],["Off White","#FFFEFC"]],
   hero:[5,1,7],
   tiles:[{t:"cards",w:6,imgs:["card-front","card-back"],cap:"Visiting card"},{t:"browser",raw:1,w:6,img:"website",cap:"Website application"},
-   {t:"paper",w:7,imgs:["letterhead","envelope-front","envelope-back"],cap:"Letterhead and envelope"},{t:"plain",w:5,img:"tshirt",bg:"#ffffff",cap:"Formal T-shirt"}]}
+   {t:"paper",w:7,imgs:["letterhead","envelope-front","envelope-back"],cap:"Letterhead and envelope"},{t:"plain",w:5,img:"tshirt",bg:"#ffffff",cap:"Formal T-shirt"}]},
+ /* no logo/colour section and no page strip for this one: heroImg is a single cover image, thumb is the list thumbnail */
+ carpl:{name:"CARPL booth and merchandise",pages:0,dark:"#0d3a40",light:"#fef9f5",tint:"#e6f1ef",heroImg:"overview",thumb:"counter",
+  line:"A conference booth and a merchandise range for a radiology AI platform, designed around RANZCR 2026.",
+  brief:"The booth had to catch people from across the hall and explain what CARPL does in one look. The headline \"Bring radiology AI together\" ties in with the RANZCR 2026 theme, \"Better Together\".",
+  did:["Designed the back wall: a large headline, the Build, Test, Deploy and Monitor sequence, and an imaging screen","Designed a reception counter that invites a demo and keeps storage out of sight","Planned the layout so the reception and the demo area work separately","Carried the idea into merchandise under the line \"Connected intelligence\": T-shirt, hoodie, tote bag, laptop sleeve, diary, notebook, cap and bottle"],
+  facts:[["Brand","CARPL"],["Event","RANZCR 2026"],["Year","2026"],["Type","Concept"],["Scope","Booth, counter, merchandise"]],
+  tiles:[{t:"photo",w:6,img:"booth",cap:"Booth concept"},{t:"cards",w:6,imgs:["backwall","counter"],cap:"Back wall and counter artwork"},
+   {t:"photo",w:12,img:"tshirt",cap:"T-shirt, front and back"},{t:"photo",w:12,img:"merch",cap:"Merchandise range"}]}
 };
 const PROJECTS=[
  {title:"Alvora jewellery identity",co:"Alvora",year:"2026",type:"Brand identity",case:"alvora",
@@ -388,6 +396,8 @@ const PROJECTS=[
   d:"A network-style C mark and a navy and blue system for a recruitment firm working across the US and India."},
  {title:"Lexorm Corporate Advisors identity",co:"Lexorm",year:"2026",type:"Brand identity",case:"lexorm",
   d:"A wordmark with a growth arrow built into the X, plus the full set of guidelines and stationery."},
+ {title:"CARPL conference booth and merchandise",co:"CARPL",year:"2026",type:"Concept",case:"carpl",
+  d:"A booth for RANZCR 2026 built on the line \"Bring radiology AI together\", with a merchandise range to match."},
  {title:"Packaging for agri products",co:"AquaAgri Processing",year:"2024 to now",type:"Packaging",
   d:"Packs and labels for agricultural and biostimulant products, where a lot of technical detail has to fit and still read well on a shelf.",
   brief:"Each product carries a lot of technical information. The packs needed to hold all of it without looking cluttered.",
@@ -464,7 +474,7 @@ list.innerHTML=PROJECTS.map((p,i)=>{
      <p class="d">${esc(p.d)}</p>
      <a class="open" href="#project/${p.case}">View project <span class="ar">&rarr;</span></a>
     </div>
-    <a class="thumb real" href="#project/${p.case}" tabindex="-1" aria-hidden="true" style="background:${c.dark}"><img src="images/${p.case}/logo-dark.jpg" alt="" loading="lazy"></a>
+    <a class="thumb real" href="#project/${p.case}" tabindex="-1" aria-hidden="true" style="background:${c.dark}"><img src="images/${p.case}/${c.thumb||"logo-dark"}.jpg" alt="" loading="lazy"${c.thumb?' class="cv"':""}></a>
    </div></li>`;}
   return `<li class="item" id="p${i}">
    <div class="row">
@@ -647,6 +657,9 @@ addEventListener("resize",vrDraw);vrDraw();
 a.open{box-sizing:border-box}
 .thumb.real{display:block;position:relative}
 .thumb.real img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1.4)}
+.thumb.real img.cv{object-fit:cover;transform:none}
+.mkh.one{aspect-ratio:3/2}
+.mkh.one img{left:0;top:0;width:100%;height:100%;object-fit:contain;transform:none!important;box-shadow:none;border-radius:0}
 @media(max-width:700px){.thumb.real{display:none}}
 .pv{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;display:none}
 .pv.on{display:block;animation:pvin .45s cubic-bezier(.2,.7,.2,1)}
@@ -758,18 +771,19 @@ function build(id){
   pv.innerHTML=`<div class="pvbar"><button type="button" data-back>&larr; All work</button><span>N°${two(pi+1)} &middot; ${esc(p.type)}</span><a href="#project/${nid}">Next &rarr;</a></div>
   <div class="pvw">
    <header class="pvh"><p class="pvk">${esc(p.type)} &middot; ${esc(p.year)}</p><h1>${esc(c.name)}</h1><p class="l">${esc(c.line)}</p></header>
-   <div class="mkh" style="background:${c.tint}">${[c.hero[0],c.hero[2],c.hero[1]].map(n=>`<img src="${src(id,"p"+two(n))}" alt="">`).join("")}</div>
+   ${c.heroImg?`<div class="mkh one" style="background:${c.light}"><img src="${src(id,c.heroImg)}" alt="${esc(c.name)} overview"></div>`
+   :`<div class="mkh" style="background:${c.tint}">${[c.hero[0],c.hero[2],c.hero[1]].map(n=>`<img src="${src(id,"p"+two(n))}" alt="">`).join("")}</div>`}
    <section class="pvs pvi"><div><h4>The brief</h4><p>${esc(c.brief)}</p><h4>What I did</h4><ul>${c.did.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
     <div class="facts">${c.facts.map(f=>`<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("")}</div></section>
-   <section class="pvs"><h2>Logo and colour</h2>
+   ${c.colours?`<section class="pvs"><h2>Logo and colour</h2>
     <div class="lgs"><div class="lgt" style="background:${c.light}"><img src="${src(id,"logo-light")}" alt="${esc(c.name)} logo on a light background" loading="lazy"></div>
     <div class="lgt" style="background:${c.dark}"><img src="${src(id,"logo-dark")}" alt="${esc(c.name)} logo on a dark background" loading="lazy"></div></div>
     <div class="pal">${c.colours.map(k=>`<div class="sw" style="background:${k[1]};color:${dark(k[1])?"#fff":"#111"}"><b>${esc(k[0])}</b>${esc(k[1])}</div>`).join("")}</div>
-   </section>
-   <section class="pvs"><h2>In use</h2><div class="tiles">${c.tiles.map(t=>tile(id,c,t)).join("")}</div></section>
+   </section>`:""}
+   <section class="pvs"><h2>${c.colours?"In use":"The work"}</h2><div class="tiles">${c.tiles.map(t=>tile(id,c,t)).join("")}</div></section>
   </div>
-  <section class="pvs"><div class="pvw fh"><h2 style="font-size:clamp(26px,3.4vw,40px);margin-bottom:clamp(18px,2.6vw,30px)">The guidelines, page by page</h2><span>${pgs(c).length} pages &middot; click a page to enlarge</span></div>
-   <div class="film">${pgs(c).map(n=>`<button type="button" data-pg="${n}" aria-label="Open page ${n}"><img src="${src(id,"p"+two(n))}" alt="${esc(c.name)} brand guidelines, page ${n}" loading="lazy" style="aspect-ratio:${ar}"></button>`).join("")}</div></section>
+  ${c.pages?`<section class="pvs"><div class="pvw fh"><h2 style="font-size:clamp(26px,3.4vw,40px);margin-bottom:clamp(18px,2.6vw,30px)">The guidelines, page by page</h2><span>${pgs(c).length} pages &middot; click a page to enlarge</span></div>
+   <div class="film">${pgs(c).map(n=>`<button type="button" data-pg="${n}" aria-label="Open page ${n}"><img src="${src(id,"p"+two(n))}" alt="${esc(c.name)} brand guidelines, page ${n}" loading="lazy" style="aspect-ratio:${ar}"></button>`).join("")}</div></section>`:""}
   <div class="pvw"><a class="nx" href="#project/${nid}"><p class="pvk">Next project</p><h2><span>${esc(nc.name)}</span> &rarr;</h2></a></div>`;
 }
 function route(){
